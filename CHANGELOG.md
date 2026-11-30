@@ -124,6 +124,8 @@ OpenShift; not published as a package.
   same Core project governance as the dashboard: it accepts the owner, admin,
   member and viewer roles, keeps the last owner and manager, refuses archived
   projects and audits every change with `via: "mcp"` (#720, #728).
+- `search_memory` runs the shared Core search pipeline; its behavior is
+  unchanged (#714).
 - **Project membership authorization (#514)**: `list_memory` and `search_memory` verify membership in the resolved tenant before serving an explicit `project_id`, regardless of the project-isolation setting. For requests without an explicit project, when isolation is enabled and membership claims are empty, both tools use tenant-scoped database memberships for retrieval and authorization filters.
 
 - **Procedural graph content type, Phase 1 (#552)**: `write`/`list`/`search` accept `content_type="procedural"`; `relate` accepts `precedes`/`requires`/`alternative_to` edge types (`mentions` remains system-managed). `reconstruct` is unchanged and still scoped to `behavioral` only — procedural graphs are not returned by it. Retrieval/traversal support is #553, not this change.
@@ -186,6 +188,11 @@ memory-hub-mcp and memoryhub-auth; not published as a standalone package.
   and viewer memberships are read-only on human and agent write paths. Teams
   and campaign enrollment are managed through shared Core services that stage
   their audit event in the mutation's transaction (#720, #728).
+- One search pipeline (`services/search.py`) for agents and the dashboard:
+  retrieval, ranking, counting, domain boost, branch nesting and the token
+  budget rule. `search_memories` and `search_memories_with_focus` accept an
+  optional ranking trace, and the dashboard can fall back to full-text
+  ranking when embeddings are unavailable (#714).
 
 - **Fixed (#553)**: `find_related` wrote each neighbor's stub to the opposite end of the edge, so `RelationshipRead.source_stub` and `target_stub` were inverted in the returned paths. Pre-existing; only observable once #553 began returning these edges through the API.
 - **Procedural retrieval (#553)**: `find_related` requires `tenant_id` and applies it in SQL on the start node, every edge, and every neighbor. Each result hop carries direction and role. `resolve_procedure_entry` uses `metadata_.procedure.entry_step_id` when it names a live in-tenant step, and otherwise the single step with no incoming `precedes` edge.
@@ -256,6 +263,10 @@ Dashboard UI (React frontend + FastAPI backend). Lives in
 - Projects & teams BFF endpoints: project settings, member roles, archive,
   confirmed delete, join and leave, campaign enrollment, teams and per-project
   stats limited to the caller's own writes (#720, #728).
+- Search playground backend: `POST /api/search` exposes the `search_memory`
+  filters, ranking and response options with pagination, per-result ranking
+  signals, cut-off explain and the equivalent MCP/SDK call;
+  `GET /api/search/health` reports embedding and reranker availability (#714).
 
 
 - BFF walker, dashboard views, memory inspector.
