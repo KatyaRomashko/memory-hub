@@ -12,6 +12,7 @@ from memoryhub_core.models.conversation import (
     PurgeLog,
 )
 from memoryhub_core.models.curation import CuratorRule
+from memoryhub_core.models.knowledge import ContextPack, DocumentRevision, DreamRun, DreamSchedule, KnowledgeDocument
 from memoryhub_core.models.memory import MemoryNode, MemoryRelationship
 from memoryhub_core.models.project import Project, ProjectMembership
 from memoryhub_core.models.reconciliation import ReconciliationDecision
@@ -74,6 +75,7 @@ __all__ = [
     "CampaignRead",
     "CampaignStatus",
     "ContradictionReport",
+    "ContextPack",
     "ConversationExtraction",
     "ConversationExtractionRead",
     "ConversationMessage",
@@ -84,6 +86,10 @@ __all__ = [
     "ConversationThreadRead",
     "CurationResult",
     "CuratorRule",
+    "DocumentRevision",
+    "DreamRun",
+    "DreamSchedule",
+    "KnowledgeDocument",
     "CuratorRuleCreate",
     "CuratorRuleRead",
     "MemoryNode",
