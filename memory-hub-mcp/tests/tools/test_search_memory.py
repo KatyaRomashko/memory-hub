@@ -32,8 +32,8 @@ def test_search_memory_has_required_parameters():
     assert params["query"].default is inspect.Parameter.empty
     # optional params have defaults
     assert params["scope"].default is None
-    assert params["max_results"].default == 10
-    assert params["weight_threshold"].default == 0.0
+    assert params["max_results"].default is None
+    assert params["weight_threshold"].default is None
     assert params["current_only"].default is True
 
 
@@ -798,7 +798,7 @@ async def test_search_memory_new_parameters_have_defaults():
     assert "include_branches" in params
     assert params["include_branches"].default is False
     assert "max_response_tokens" in params
-    assert params["max_response_tokens"].default == 4000
+    assert params["max_response_tokens"].default is None
 
 
 # ---------------------------------------------------------------------------
@@ -816,7 +816,7 @@ def test_search_memory_focus_parameters_have_defaults():
     assert "focus" in params
     assert params["focus"].default is None
     assert "session_focus_weight" in params
-    assert params["session_focus_weight"].default == 0.4
+    assert params["session_focus_weight"].default is None
 
 
 def _fake_focused_bundle(
