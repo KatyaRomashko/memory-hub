@@ -250,6 +250,8 @@ memory-hub-mcp and memoryhub-auth; not published as a standalone package.
 - `queries.memories.personal_export`: a person's own personal memories only.
   The JSONL response marks object-store content as truncated until the BFF
   can retrieve the full object.
+- Saved retrieval checks, privacy-scoped search telemetry and retryable check
+  jobs share Core queries and the search pipeline (#733).
 
 - **Fixed (#553)**: `find_related` wrote each neighbor's stub to the opposite end of the edge, so `RelationshipRead.source_stub` and `target_stub` were inverted in the returned paths. Pre-existing; only observable once #553 began returning these edges through the API.
 - **Procedural retrieval (#553)**: `find_related` requires `tenant_id` and applies it in SQL on the start node, every edge, and every neighbor. Each result hop carries direction and role. `resolve_procedure_entry` uses `metadata_.procedure.entry_step_id` when it names a live in-tenant step, and otherwise the single step with no incoming `precedes` edge.
@@ -310,6 +312,8 @@ Dashboard UI (React frontend + FastAPI backend). Lives in
   adds `entities`, `total_versions` and lifecycle fields and opens quarantined
   and deleted memories for moderators. Quarantine, release and contradiction
   reports use Core memory moderation (#712, #713).
+- Retrieval check and operations APIs expose saved expectations, run history,
+  actual search stage timings and privacy-scoped job status (#733).
 - Connected the redesigned dashboard to verified User/Admin capabilities,
   preserving personal-data and individual-activity privacy (#710, #738).
 - Fixed stale entity merge previews, complete filter reset and whole-chain

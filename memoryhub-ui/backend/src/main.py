@@ -27,6 +27,7 @@ from src.prefs_adapter import router as prefs_router
 from src.projects_teams_adapter import router as projects_teams_router
 from src.requests_adapter import router as requests_router
 from src.review_adapter import router as review_router
+from src.retrieval_adapter import router as retrieval_router
 from src.routes import router
 from src.search_adapter import router as search_router
 
@@ -103,6 +104,7 @@ def create_app() -> FastAPI:
     app.include_router(context_router)
     app.include_router(graph_router)
     app.include_router(search_router)
+    app.include_router(retrieval_router)
     app.include_router(export_router)
     app.include_router(audit_router)
     app.include_router(projects_teams_router)
