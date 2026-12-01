@@ -19,7 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.authorization import Access, AccessDep
 from src.database import get_db
 from src.deletion import delete_capabilities
-from src.human_adapters import _human_can_see_content
+from src.human_adapters import _human_can_see_content, _record_human_audit
 
 router = APIRouter()
 DbDep = Annotated[AsyncSession, Depends(get_db)]
@@ -120,6 +120,11 @@ async def memory_context(memory_id: uuid.UUID, db: DbDep, access: AccessDep):
                    for item in matches["results"] if (uid := uuid.UUID(str(item["id"]))) in match_map]
 
     access_count = await read_count(db, seed.id, tenant)
+    if not hidden:
+        # A person opening a memory is a read, like an agent's read_memory: the
+        # owner sees it in "Who read my memories", marked as from the dashboard.
+        _record_human_audit(db, access, "memory.read", seed.scope, seed.owner_id, seed.id, {"origin": "dashboard"})
+        await db.commit()
     visible_parent = None
     if seed.parent_id:
         parent = await memory_queries.get_memory_row(db, seed.parent_id, tenant, live=True)
