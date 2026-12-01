@@ -176,6 +176,10 @@ memory-hub-mcp and memoryhub-auth; not published as a standalone package.
   changed through review (#667). The operator hard delete
   (`services.admin.hard_delete_memory`) uses the same removal, so newer
   versions and deeper descendants are no longer left behind (#712, #729).
+- Curation rule hits are recorded without sample text for allowed and denied
+  writes. The Core batch scanner reuses the write pipeline and records an
+  aggregate result for shared rules and administrator-moderated memories
+  (#722, #731).
 - Added the shared tenant policy path for retrieval defaults, memory quotas,
   curation controls and audit retention, including tenant-scoped activity
   windows and quota enforcement (#734).
@@ -288,6 +292,9 @@ Dashboard UI (React frontend + FastAPI backend). Lives in
   `POST /api/memory/{id}/hard-delete-request`.
 - Curation rule drafts can be tested against sample text through the shared
   Core regex scanners without persisting the sample (#722, #731).
+- Rule matches and background scan status are available through the BFF;
+  administrators receive shared-scope aggregates without personal rule names
+  or personal memory rows (#722, #731).
 - Tenant settings now apply API-key lifetime, retrieval, quota, curation and
   audit-retention policy through shared backend adapters (#734).
 - Memory browser and memory page endpoints read through Core memory views:

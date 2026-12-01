@@ -19,6 +19,13 @@ WRITERS = [REPO / "src" / "memoryhub_core", REPO / "memory-hub-mcp" / "src", REP
 EVENT_NAME = re.compile(rf"^({'|'.join(audit_events.DOMAIN_LABELS)})\.[a-z_]+$")
 # Built as f"admin.{action}" from the dashboard's bulk moderation actions.
 DYNAMIC = {"admin.quarantine", "admin.restore"}
+DYNAMIC_PREFIXES = {"curation.scan_": ("queued", "started", "completed", "failed")}
+# Tenant policy paths share the curation prefix but are not audit event names.
+POLICY_FIELDS = {
+    "curation.dreaming_schedule", "curation.age_trigger_days", "curation.size_trigger_records",
+    "curation.auto_quarantine_score", "curation.compaction", "curation.compaction_preview",
+    "curation.keep_provenance", "curation.org_compaction_approval",
+}
 
 
 def _written_names() -> dict[str, list[str]]:
@@ -34,12 +41,15 @@ def _written_names() -> dict[str, list[str]]:
 
 
 def test_every_written_event_type_is_in_the_catalogue():
-    unknown = {name: where for name, where in _written_names().items() if name not in EVENT_TYPES}
+    unknown = {name: where for name, where in _written_names().items()
+               if name not in EVENT_TYPES and name not in POLICY_FIELDS and name not in DYNAMIC_PREFIXES}
     assert unknown == {}, f"Add these event types to memoryhub_core/models/audit_events.py: {unknown}"
 
 
 def test_dynamic_moderation_events_are_catalogued():
     assert EVENT_TYPES.keys() >= DYNAMIC
+    for prefix, states in DYNAMIC_PREFIXES.items():
+        assert EVENT_TYPES.keys() >= {f"{prefix}{state}" for state in states}
 
 
 def test_reading_sets_use_catalogued_names():
