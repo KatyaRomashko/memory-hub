@@ -32,6 +32,12 @@ log = logging.getLogger("memoryhub-auth.routes.admin")
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
+DEFAULT_API_KEY_LIFETIME_DAYS = 90
+
+
+def _api_key_expiry(days: int | None) -> datetime:
+    return datetime.now(UTC) + timedelta(days=days or DEFAULT_API_KEY_LIFETIME_DAYS)
+
 
 async def require_admin_key(
     x_admin_key: str | None = Header(default=None),
@@ -127,6 +133,7 @@ async def create_client(
 
     api_key = "mh-dev-" + secrets.token_hex(8)
     api_key_hash = hashlib.sha256(api_key.encode()).hexdigest()
+    api_key_expires_at = _api_key_expiry(body.api_key_lifetime_days)
 
     now = datetime.now(UTC)
     client = OAuthClient(
@@ -142,6 +149,7 @@ async def create_client(
         created_at=now,
         updated_at=now,
         api_key_hash=api_key_hash,
+        api_key_expires_at=api_key_expires_at,
     )
     session.add(client)
     if body.owner is not None:
@@ -170,6 +178,7 @@ async def create_client(
         updated_at=client.updated_at,
         client_secret=plaintext_secret,
         api_key=api_key,
+        api_key_expires_at=client.api_key_expires_at,
     )
 
 
@@ -233,6 +242,7 @@ async def rotate_secret(
     client_id: str,
     tenant_id: str | None = Query(default=None, description="Filter by tenant"),
     owner: str | None = Query(default=None, description="Filter by owner binding"),
+    api_key_lifetime_days: int | None = Query(default=None, ge=1, le=3650),
     session: AsyncSession = Depends(get_session),
 ) -> SecretRotatedResponse:
     stmt = _with_owner_binding(select(OAuthClient).where(OAuthClient.client_id == client_id), owner)
@@ -249,6 +259,7 @@ async def rotate_secret(
     ).decode()
     api_key = "mh-dev-" + secrets.token_hex(8)
     client.api_key_hash = hashlib.sha256(api_key.encode()).hexdigest()
+    client.api_key_expires_at = _api_key_expiry(api_key_lifetime_days)
     client.updated_at = datetime.now(UTC)
     await session.commit()
 
@@ -257,6 +268,7 @@ async def rotate_secret(
         client_id=client.client_id,
         client_secret=plaintext_secret,
         api_key=api_key,
+        api_key_expires_at=client.api_key_expires_at,
     )
 
 
@@ -268,6 +280,7 @@ async def rotate_api_key(
     client_id: str,
     tenant_id: str | None = Query(default=None, description="Filter by tenant"),
     owner: str | None = Query(default=None, description="Filter by owner binding"),
+    api_key_lifetime_days: int | None = Query(default=None, ge=1, le=3650),
     session: AsyncSession = Depends(get_session),
 ) -> ApiKeyRotatedResponse:
     stmt = _with_owner_binding(select(OAuthClient).where(OAuthClient.client_id == client_id), owner)
@@ -280,11 +293,13 @@ async def rotate_api_key(
 
     api_key = "mh-dev-" + secrets.token_hex(8)
     client.api_key_hash = hashlib.sha256(api_key.encode()).hexdigest()
+    client.api_key_expires_at = _api_key_expiry(api_key_lifetime_days)
     client.updated_at = datetime.now(UTC)
     await session.commit()
 
     log.info("Rotated API key for client %s", client_id)
-    return ApiKeyRotatedResponse(client_id=client.client_id, api_key=api_key)
+    return ApiKeyRotatedResponse(client_id=client.client_id, api_key=api_key,
+                                 api_key_expires_at=client.api_key_expires_at)
 
 
 # ---------------------------------------------------------------------------

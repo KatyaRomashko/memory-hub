@@ -28,6 +28,8 @@ class OAuthClient(Base):
     api_key_hash: Mapped[str | None] = mapped_column(String(64), nullable=True, unique=True, index=True)
     # Last successful token issue or API-key use (migration 003).
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Null keeps keys issued before tenant client-policy enforcement valid.
+    api_key_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class ApiKey(Base):

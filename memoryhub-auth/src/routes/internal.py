@@ -38,6 +38,7 @@ async def validate_api_key(
         select(OAuthClient).where(
             OAuthClient.api_key_hash == key_hash,
             OAuthClient.active,
+            or_(OAuthClient.api_key_expires_at.is_(None), OAuthClient.api_key_expires_at > datetime.now(UTC)),
         )
     )
     client = result.scalar_one_or_none()

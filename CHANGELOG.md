@@ -114,6 +114,8 @@ OpenShift; not published as a package.
 
 ### [Unreleased]
 
+- Tenant curation thresholds and contradiction revision thresholds now use the
+  effective tenant policy instead of transport-local constants (#734).
 - **Actionable tool errors (#655)**: MCP tool failures include structured
   `error` and `next_action` fields, plus readable error text for agents.
 - Contradiction resolution now stages its required audit event in the same
@@ -172,6 +174,9 @@ memory-hub-mcp and memoryhub-auth; not published as a standalone package.
   changed through review (#667). The operator hard delete
   (`services.admin.hard_delete_memory`) uses the same removal, so newer
   versions and deeper descendants are no longer left behind (#712, #729).
+- Added the shared tenant policy path for retrieval defaults, memory quotas,
+  curation controls and audit retention, including tenant-scoped activity
+  windows and quota enforcement (#734).
 - Centralized human memory, graph, entity, rule and identity queries and policies
   in Core for dashboard adapters and shared services (#738). Read-only deletion
   capabilities and mutation preflight use the same recursive closure.
@@ -230,6 +235,8 @@ Not yet published.
 
 ### [Unreleased]
 
+- Tenant client policy now controls API-key lifetime and accepted connection
+  methods; audit activity is bounded by the tenant retention window (#734).
 - OAuth 2.1 authorization server with PKCE, JWT issuance, LibreChat-compatible
   metadata endpoints.
 - Clients record their last use (token issue and API-key use) and admin
@@ -249,6 +256,8 @@ Dashboard UI (React frontend + FastAPI backend). Lives in
 - Review queue endpoints: `GET /api/review`, `GET /api/review/{id}`,
   `POST /api/review/{id}/assign`, `POST /api/review/{id}/decision` and
   `POST /api/memory/{id}/hard-delete-request`.
+- Tenant settings now apply API-key lifetime, retrieval, quota, curation and
+  audit-retention policy through shared backend adapters (#734).
 - Connected the redesigned dashboard to verified User/Admin capabilities,
   preserving personal-data and individual-activity privacy (#710, #738).
 - Fixed stale entity merge previews, complete filter reset and whole-chain
