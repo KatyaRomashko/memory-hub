@@ -20,6 +20,7 @@ import type {
 } from "@/types/requests";
 import { fmtMonthDay } from "@/utils/format";
 import { ConfirmModal } from "../common";
+import { pendingCount, REVIEW_KINDS, ReviewQueue } from "./ReviewQueue";
 import {
   NewRequestModal,
   REQUEST_KIND,
@@ -42,9 +43,20 @@ const KINDS = Object.keys(REQUEST_KIND) as MyRequestKind[];
 const MyRequestsPage: React.FC<{ route: HashRoute }> = ({ route }) => {
   const toast = useToast();
   const rawTab = route.params.get("tab");
-  const tab: RequestState = STATES.includes(rawTab as RequestState)
-    ? (rawTab as RequestState)
-    : "open";
+  // A person who manages a project also decides who joins it ("To review").
+  const toReview = useApi(
+    () => requestsApi.reviewQueue({ per_page: 1 }).catch(() => null),
+    [],
+    60000,
+  );
+  const reviewing = pendingCount(toReview.data?.counts, REVIEW_KINDS) ?? 0;
+  const view: RequestState | "review" =
+    rawTab === "review"
+      ? "review"
+      : STATES.includes(rawTab as RequestState)
+        ? (rawTab as RequestState)
+        : "open";
+  const tab: RequestState = view === "review" ? "open" : view;
   const rawKind = route.params.get("kind");
   const kind: MyRequestKind | "" = KINDS.includes(rawKind as MyRequestKind)
     ? (rawKind as MyRequestKind)
@@ -100,9 +112,9 @@ const MyRequestsPage: React.FC<{ route: HashRoute }> = ({ route }) => {
           </button>
         }
         tabs={
-          <Tabs<RequestState>
+          <Tabs<RequestState | "review">
             label="Request state"
-            value={tab}
+            value={view}
             onChange={(t) =>
               setParams({
                 tab: t === "open" ? undefined : t,
@@ -126,105 +138,129 @@ const MyRequestsPage: React.FC<{ route: HashRoute }> = ({ route }) => {
                 label: "Withdrawn",
                 count: data?.counts.withdrawn ?? null,
               },
+              ...(reviewing > 0 || view === "review"
+                ? [
+                    {
+                      value: "review" as const,
+                      label: "To review",
+                      count: reviewing,
+                    },
+                  ]
+                : []),
             ]}
           />
         }
       />
-      <div className="body">
-        <div className="alert" role="note">
-          <Icon.Info
-            stroke="#0066cc"
-            style={{ flex: "none", marginTop: 1 }}
+      {view === "review" ? (
+        <div className="body">
+          <p className="sm muted" style={{ margin: 0 }}>
+            Requests to join the projects you manage. You see the request only;
+            approving adds the person with the role they asked for.
+          </p>
+          <ReviewQueue
+            route={route}
+            view="open"
+            prefix="r"
+            onChanged={toReview.reload}
           />
-          <div>
-            <b>You can submit and withdraw, not decide.</b> Only your own
-            submissions are listed here. While a request is open, its reviewer
-            can read the submitted version of that one memory, and the read
-            appears in My activity.
+        </div>
+      ) : (
+        <div className="body">
+          <div className="alert" role="note">
+            <Icon.Info
+              stroke="#0066cc"
+              style={{ flex: "none", marginTop: 1 }}
+            />
+            <div>
+              <b>You can submit and withdraw, not decide.</b> Only your own
+              submissions are listed here. While a request is open, its reviewer
+              can read the submitted version of that one memory, and the read
+              appears in My activity.
+            </div>
           </div>
-        </div>
-        <div className="filters">
-          <Seg<MyRequestKind | "">
-            label="Request type"
-            value={kind}
-            onChange={(v) => setParams({ kind: v || undefined })}
-            options={[
-              { value: "", label: "All types" },
-              ...KINDS.map((k) => ({ value: k, label: REQUEST_KIND[k] })),
-            ]}
-          />
-        </div>
-
-        {error && !data ? (
-          <div className="card">
-            <ErrorState
-              error={error}
-              onRetry={reload}
-              title={
-                error instanceof ApiError && error.status === 404
-                  ? "My requests is not available on this server yet"
-                  : "Your requests could not be loaded"
-              }
+          <div className="filters">
+            <Seg<MyRequestKind | "">
+              label="Request type"
+              value={kind}
+              onChange={(v) => setParams({ kind: v || undefined })}
+              options={[
+                { value: "", label: "All types" },
+                ...KINDS.map((k) => ({ value: k, label: REQUEST_KIND[k] })),
+              ]}
             />
           </div>
-        ) : loading && !data ? (
-          <div className="card">
-            <SkTable rows={4} cols={5} />
-          </div>
-        ) : (
-          <>
-            <section className="card" style={{ minWidth: 0 }}>
-              <div className="ch">
-                <h2 data-h="3">
-                  {tab === "open"
-                    ? "Open"
-                    : tab === "decided"
-                      ? "Decided"
-                      : "Withdrawn"}
-                </h2>
-                <span className="sm muted">
-                  {rows.length} request{rows.length === 1 ? "" : "s"}
-                </span>
-              </div>
-              {rows.length === 0 ? (
-                <Empty
-                  compact
-                  title={
-                    kind
-                      ? "No requests of this type"
-                      : tab === "open"
-                        ? "Nothing waiting"
-                        : tab === "decided"
-                          ? "No decisions yet"
-                          : "Nothing withdrawn"
-                  }
-                >
-                  {kind
-                    ? "Choose All types to see the rest."
-                    : tab === "open"
-                      ? "Promote a memory, ask to join a project or ask for a restore with New request."
+
+          {error && !data ? (
+            <div className="card">
+              <ErrorState
+                error={error}
+                onRetry={reload}
+                title={
+                  error instanceof ApiError && error.status === 404
+                    ? "My requests is not available on this server yet"
+                    : "Your requests could not be loaded"
+                }
+              />
+            </div>
+          ) : loading && !data ? (
+            <div className="card">
+              <SkTable rows={4} cols={5} />
+            </div>
+          ) : (
+            <>
+              <section className="card" style={{ minWidth: 0 }}>
+                <div className="ch">
+                  <h2 data-h="3">
+                    {tab === "open"
+                      ? "Open"
                       : tab === "decided"
-                        ? "Decided requests appear here with the reviewer’s reason."
-                        : "Requests you withdraw before a decision are kept here."}
-                </Empty>
-              ) : tab === "decided" ? (
-                <DecidedTable
-                  rows={rows}
-                  onOpen={(id) => setParams({ id })}
-                />
-              ) : (
-                <RequestTable
-                  rows={rows}
-                  withdrawn={tab === "withdrawn"}
-                  onOpen={(id) => setParams({ id })}
-                  onWithdraw={setWithdrawing}
-                />
-              )}
-            </section>
-            {tab === "open" && <HowRequestsMove />}
-          </>
-        )}
-      </div>
+                        ? "Decided"
+                        : "Withdrawn"}
+                  </h2>
+                  <span className="sm muted">
+                    {rows.length} request{rows.length === 1 ? "" : "s"}
+                  </span>
+                </div>
+                {rows.length === 0 ? (
+                  <Empty
+                    compact
+                    title={
+                      kind
+                        ? "No requests of this type"
+                        : tab === "open"
+                          ? "Nothing waiting"
+                          : tab === "decided"
+                            ? "No decisions yet"
+                            : "Nothing withdrawn"
+                    }
+                  >
+                    {kind
+                      ? "Choose All types to see the rest."
+                      : tab === "open"
+                        ? "Promote a memory, ask to join a project or ask for a restore with New request."
+                        : tab === "decided"
+                          ? "Decided requests appear here with the reviewer’s reason."
+                          : "Requests you withdraw before a decision are kept here."}
+                  </Empty>
+                ) : tab === "decided" ? (
+                  <DecidedTable
+                    rows={rows}
+                    onOpen={(id) => setParams({ id })}
+                  />
+                ) : (
+                  <RequestTable
+                    rows={rows}
+                    withdrawn={tab === "withdrawn"}
+                    onOpen={(id) => setParams({ id })}
+                    onWithdraw={setWithdrawing}
+                  />
+                )}
+              </section>
+              {tab === "open" && <HowRequestsMove />}
+            </>
+          )}
+        </div>
+      )}
 
       {creating && (
         <NewRequestModal
