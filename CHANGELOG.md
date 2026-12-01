@@ -286,6 +286,8 @@ Dashboard UI (React frontend + FastAPI backend). Lives in
 - Review queue endpoints: `GET /api/review`, `GET /api/review/{id}`,
   `POST /api/review/{id}/assign`, `POST /api/review/{id}/decision` and
   `POST /api/memory/{id}/hard-delete-request`.
+- Curation rule drafts can be tested against sample text through the shared
+  Core regex scanners without persisting the sample (#722, #731).
 - Tenant settings now apply API-key lifetime, retrieval, quota, curation and
   audit-retention policy through shared backend adapters (#734).
 - Memory browser and memory page endpoints read through Core memory views:
