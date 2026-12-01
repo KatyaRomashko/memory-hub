@@ -47,6 +47,16 @@ async def human_membership(db: AsyncSession, access: Access, name: str, *, admin
     return bool(rows)
 
 
+async def writable_human_project(db: AsyncSession, access: Access, name: str) -> bool:
+    """Recheck a live project write grant under the shared project and membership locks."""
+    if name not in access.human_projects:
+        return False
+    project = await project_by_name(db, name, access.principal.tenant_id, lock=True)
+    if project is None or project.archived_at is not None:
+        return False
+    return await human_membership(db, access, name, writer=True)
+
+
 async def membership_row(db: AsyncSession, name: str, user_id: str, *, lock=False):
     stmt = select(ProjectMembership).where(
         ProjectMembership.project_id == name, ProjectMembership.user_id == user_id,
