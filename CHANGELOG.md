@@ -388,6 +388,11 @@ Dashboard UI (React frontend + FastAPI backend). Lives in
   memory writes, MCP search, dashboard search and conversation creation read
   the same tenant policy; deployment-owned model and endpoint values remain
   read-only (#734).
+- Search playground page on the shared search API: search_memory filters,
+  ranking options and response modes, pagination, per-result ranking signals,
+  a cut-off funnel and explain, token budget stubs, embedding and reranker
+  health, the keyword fallback notice and the equivalent MCP and SDK calls
+  from the BFF (#714).
 
 
 - BFF walker, dashboard views, memory inspector.
