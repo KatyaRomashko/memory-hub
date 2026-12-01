@@ -58,6 +58,7 @@ from memoryhub_core.models.schemas import (
     ThreadStatus,
 )
 from memoryhub_core.models.team import Team, TeamMembership, TeamProject
+from memoryhub_core.models.user_prefs import TenantSettings, UserPreference
 from memoryhub_core.models.utils import generate_stub
 
 __all__ = [
@@ -109,6 +110,8 @@ __all__ = [
     "RelationshipType",
     "ReviewRequest",
     "RoleAssignment",
+    "TenantSettings",
+    "UserPreference",
     "RoleAssignmentCreate",
     "RoleAssignmentRead",
     "RuleAction",
