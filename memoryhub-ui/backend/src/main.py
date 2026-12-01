@@ -10,6 +10,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from memoryhub_core.queries.filters import QueryAccessError, QueryValidationError
 
+from src.admin_audit_adapter import router as admin_audit_router
 from src.audit_adapter import router as audit_router
 from src.config import get_settings
 from src.csrf import CrossSiteRequestGuard
@@ -92,6 +93,7 @@ def create_app() -> FastAPI:
     app.include_router(export_router)
     app.include_router(audit_router)
     app.include_router(projects_teams_router)
+    app.include_router(admin_audit_router)
     app.include_router(prefs_router)
 
     # Serve the compiled frontend if dist/ exists (single-container deployment)

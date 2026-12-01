@@ -204,6 +204,13 @@ memory-hub-mcp and memoryhub-auth; not published as a standalone package.
   budget rule. `search_memories` and `search_memories_with_focus` accept an
   optional ranking trace, and the dashboard can fall back to full-text
   ranking when embeddings are unavailable (#714).
+- Audit & forensics for platform admins (`queries/admin_audit.py`): the
+  tenant log limited in SQL, before counting and paging, to scopes the Admin
+  moderates and to what service identities (or the Admin) did. People, their
+  personal memories and their own agents never appear; owners that are people
+  and free-text metadata are redacted. Keyset paging, sorting, a window capped
+  by audit retention, and forensics of one service identity by search call and
+  session.
 - Per-person preferences and tenant defaults (`models/user_prefs.py`,
   `services/user_prefs.py`, migration `035_user_preferences`): write
   defaults, never-store choices, a versioned memory-behavior profile, the
@@ -296,6 +303,8 @@ Dashboard UI (React frontend + FastAPI backend). Lives in
   filters, ranking and response options with pagination, per-result ranking
   signals, cut-off explain and the equivalent MCP/SDK call;
   `GET /api/search/health` reports embedding and reranker availability (#714).
+- Audit & forensics: `GET /api/admin/audit`, `GET /api/admin/audit/actors` and
+  `GET /api/admin/audit/forensics`, platform admins only (#732).
 - Preferences, tenant settings and notifications: `GET/PATCH /api/me/prefs`,
   `GET /api/me/export` (personal memories, JSONL), `GET /api/notifications`,
   `POST /api/notifications/read` and `GET/PATCH /api/admin/settings` (#723, #734).
