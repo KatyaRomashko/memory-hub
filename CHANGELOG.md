@@ -340,6 +340,13 @@ Dashboard UI (React frontend + FastAPI backend). Lives in
 - Connect and verification endpoints return deployment URLs and a person's
   linked agents, check current auth and grants, and keep per-person history in
   the audit log. Agent-host checks are reported as not run (#721).
+- Memory browser (#712): a Timeline view counts the table's tab, search and
+  filters per day, week or month (`GET /api/memories/timeline`), and a bar
+  narrows the table to its period. Rows show their lifecycle state and open
+  restore or hard-delete requests; quarantine, release, delete and the
+  moderator's request to remove a memory for good are offered from each
+  row's capabilities. Lifecycle state, request badges, capability checks and
+  the moderation dialogs live in `components/memory.tsx` for the memory page.
 - Connected the redesigned dashboard to verified User/Admin capabilities,
   preserving personal-data and individual-activity privacy (#710, #738).
 - Fixed stale entity merge previews, complete filter reset and whole-chain
