@@ -257,7 +257,8 @@ class TestRuleRequest(BaseModel):
     pattern: str | None = Field(default=None, max_length=512)
     pattern_set: str | None = None
     reference: str | None = None
-    threshold: float | None = None
+    threshold: float | None = Field(default=None, ge=0.5, le=1)
+    scope: str | None = None
     action: str
 
 
@@ -265,6 +266,8 @@ class RuleTestResult(BaseModel):
     matched: bool
     action: str
     matches: list[dict[str, str | None]]
+    score: float | None = None
+    threshold: float | None = None
 
 
 # --- Contradiction Reports ---
