@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.database import get_session
 from src.models import ApiKey, OAuthClient
 from src.schemas import ValidateApiKeyRequest, ValidateApiKeyResponse
+from src.tenant_policy import client_policy
 
 log = logging.getLogger("memoryhub-auth.routes.internal")
 
@@ -37,6 +38,7 @@ async def validate_api_key(
     result = await session.execute(
         select(OAuthClient).where(
             OAuthClient.api_key_hash == key_hash,
+            or_(OAuthClient.api_key_expires_at.is_(None), OAuthClient.api_key_expires_at > now),
             OAuthClient.active,
             or_(OAuthClient.api_key_expires_at.is_(None), OAuthClient.api_key_expires_at > datetime.now(UTC)),
         )
@@ -57,6 +59,9 @@ async def validate_api_key(
         if row is None:
             raise HTTPException(status_code=401, detail="Invalid API key")
         key, client = row
+    if not (await client_policy(session, client.tenant_id)).allows_keys():
+        raise HTTPException(status_code=401, detail="Invalid API key")
+    if key_hash != client.api_key_hash:
         key.last_used_at = now
     client.last_used_at = now
     await session.commit()
