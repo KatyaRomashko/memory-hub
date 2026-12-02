@@ -134,11 +134,6 @@ async def extract_document_memories(document_id: uuid.UUID, body: ExtractMemorie
                          embedding=embedding, **values)
 
 
-@router.get("/api/memory/{memory_id}/source")
-async def memory_source(memory_id: uuid.UUID, db: DbDep, access: AccessDep):
-    return await _invoke(knowledge_documents.memory_source, db, access, memory_id)
-
-
 @router.get("/api/context-packs")
 async def packs(db: DbDep, access: AccessDep):
     return {"items": await _invoke(context_packs.list_packs, db, access)}

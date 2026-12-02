@@ -305,13 +305,14 @@ async def test_source_uses_the_detail_visibility_and_only_recorded_references(vi
     response = await http.get(f"/api/memory/{note.id}/source")
     assert response.status_code == 200, response.text
     source = response.json()
-    assert source["document_id"] == "doc-17" and source["conversation_id"] == "thread-9"
+    assert source["document_id"] is None and source["linked"] is False
+    assert source["conversation_id"] == "thread-9"
     assert source["provenance"] == [{"id": str(branch.id), "content": "Recorded provenance",
                                      "created_at": source["provenance"][0]["created_at"]}]
     assert source["extraction_run_id"] is None
 
     act_as("admin", "admin")
-    assert (await http.get(f"/api/memory/{note.id}/source")).json()["document_id"] == "doc-17"
+    assert (await http.get(f"/api/memory/{note.id}/source")).json()["document_id"] is None
     await _set(views, [note.id], status="soft_deleted", deleted_at=datetime.now(UTC))
     hidden = (await http.get(f"/api/memory/{note.id}/source")).json()
     assert hidden["document_id"] is None and hidden["conversation_id"] is None

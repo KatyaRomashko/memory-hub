@@ -23,10 +23,10 @@ from src.human_adapters import router as human_router
 from src.identities_adapter import router as identities_router
 from src.knowledge_adapter import router as knowledge_router
 from src.memory_context import router as context_router
+from src.prefs_adapter import router as prefs_router
 from src.projects_teams_adapter import router as projects_teams_router
 from src.requests_adapter import router as requests_router
 from src.review_adapter import router as review_router
-from src.prefs_adapter import router as prefs_router
 from src.routes import router
 from src.search_adapter import router as search_router
 

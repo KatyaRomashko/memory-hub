@@ -54,6 +54,12 @@ async def memory_versions(
 async def memory_source(memory_id: uuid.UUID, db: DbDep, access: AccessDep):
     """Return recorded provenance without constructing a second visibility policy."""
     try:
-        return await memory_views.memory_source(db, access, memory_id)
+        result = await memory_views.memory_source(db, access, memory_id)
+        if isinstance(db, AsyncSession):
+            await db.commit()
+        return result
     except MemoryNotFoundError:
         raise HTTPException(status_code=404, detail="Memory not found") from None
+    except Exception:
+        await db.rollback()
+        raise

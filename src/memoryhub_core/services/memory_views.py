@@ -43,6 +43,7 @@ from memoryhub_core.queries import memories as memory_queries
 from memoryhub_core.queries.audit import read_count
 from memoryhub_core.queries.deletion import delete_capabilities
 from memoryhub_core.queries.filters import MemoryFilters, QueryValidationError, memory_conditions
+from memoryhub_core.services import knowledge_documents
 from memoryhub_core.services.audit import stage_event
 from memoryhub_core.services.curation.similarity import get_similar_memories
 from memoryhub_core.services.exceptions import MemoryNotFoundError
@@ -631,6 +632,9 @@ async def memory_source(db: AsyncSession, access: Access, memory_id: uuid.UUID) 
     extraction = metadata.get("extraction_source")
     if not isinstance(extraction, dict):
         extraction = {}
+    document_link = await knowledge_documents.document_source(
+        db, access, metadata=metadata, content=memory["content"]
+    )
 
     def reference(value: object) -> str | None:
         return value if isinstance(value, str) and value else None
@@ -640,9 +644,10 @@ async def memory_source(db: AsyncSession, access: Access, memory_id: uuid.UUID) 
         "upstream_trust_level": memory["upstream_trust_level"],
         "actor_id": memory["actor_id"],
         "created_at": memory["created_at"],
-        "document_id": reference(metadata.get("document_id")),
+        "document_id": document_link.get("document_id"),
         "conversation_id": reference(metadata.get("conversation_id")) or reference(extraction.get("thread_id")),
         "extraction_run_id": reference(metadata.get("extraction_run_id")),
+        **document_link,
         "provenance": [
             {"id": branch["id"], "content": branch["content"], "created_at": branch["created_at"]}
             for branch in detail["branches"]

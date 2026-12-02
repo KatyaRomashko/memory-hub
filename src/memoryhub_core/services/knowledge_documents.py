@@ -124,9 +124,12 @@ async def delete_document(db: AsyncSession, access: Access, document_id: uuid.UU
 
 
 def _link_status(body: str, node) -> str:
-    metadata = node.metadata_ or {}
+    return _link_status_values(body, node.metadata_ or {}, node.content)
+
+
+def _link_status_values(body: str, metadata: dict, content: str) -> str:
     start, end = metadata.get("document_start"), metadata.get("document_end")
-    excerpt = metadata.get("document_excerpt", node.content)
+    excerpt = metadata.get("document_excerpt", content)
     if isinstance(start, int) and isinstance(end, int) and body[start:end] == excerpt:
         return "ok"
     return "moved" if excerpt in body else "changed"
@@ -225,7 +228,11 @@ async def memory_source(db: AsyncSession, access: Access, memory_id: uuid.UUID) 
     if not rows:
         raise LookupError("Memory not found")
     node = rows[0]
-    metadata = node.metadata_ or {}
+    return await document_source(db, access, metadata=node.metadata_ or {}, content=node.content)
+
+
+async def document_source(db: AsyncSession, access: Access, *, metadata: dict, content: str) -> dict:
+    """Resolve a document link only when the viewer may read that document."""
     value = metadata.get("document_id")
     if not value:
         return {"linked": False}
@@ -238,6 +245,6 @@ async def memory_source(db: AsyncSession, access: Access, memory_id: uuid.UUID) 
         return {"linked": True, "redacted": True}
     return {
         "linked": True, "document_id": str(doc.id), "title": doc.title,
-        "status": _link_status(doc.body, node), "version": metadata.get("document_version", 1),
+        "status": _link_status_values(doc.body, metadata, content), "version": metadata.get("document_version", 1),
         "start": metadata.get("document_start"), "end": metadata.get("document_end"),
     }
