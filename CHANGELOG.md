@@ -340,6 +340,9 @@ Dashboard UI (React frontend + FastAPI backend). Lives in
 - Connect and verification endpoints return deployment URLs and a person's
   linked agents, check current auth and grants, and keep per-person history in
   the audit log. Agent-host checks are reported as not run (#721).
+- Memory detail adds on-demand Access log, Usage, Source and Similar sections.
+  Readers remain subject to the server's access policy; provenance shows
+  only references actually recorded for the memory (#713).
 - Memory detail (#713): every action on the memory page comes from the
   memory's capabilities: contradiction reports, editing, promotion requests
   (to a project or the organization), quarantine and release, delete, and a

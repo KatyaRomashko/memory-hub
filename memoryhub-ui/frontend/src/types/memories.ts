@@ -160,6 +160,33 @@ export interface MemoryVersionsPage {
   offset: number;
 }
 
+/** Visibility and redaction are enforced by the BFF and Core. */
+export interface MemoryAccessLog {
+  total: number;
+  page: number;
+  per_page: number;
+  items: {
+    id: number;
+    timestamp: string;
+    event_type: string;
+    operation: string;
+    actor_id: string | null;
+    driver_id: string | null;
+    decision: string;
+  }[];
+}
+
+export interface MemorySource {
+  source: string;
+  upstream_trust_level: string;
+  actor_id: string | null;
+  created_at: string;
+  document_id: string | null;
+  conversation_id: string | null;
+  extraction_run_id: string | null;
+  provenance: { id: string; content: string; created_at: string }[];
+}
+
 export interface MemoryContext {
   memory: NodeBrief & {
     capabilities: MemoryCapabilities;
@@ -264,18 +291,3 @@ export type TimelineParams = Omit<BrowseParams, 'sort' | 'order' | 'page' | 'per
   from?: string;
   to?: string;
 };
-
-export interface MemorySource {
-  linked: boolean;
-  redacted?: boolean;
-  document_deleted?: boolean;
-  document_id?: string | null;
-  title?: string | null;
-  status?: 'ok' | 'moved' | 'changed';
-  version?: number;
-  linked_version?: number;
-  before?: string;
-  passage?: string;
-  snippet?: string;
-  after?: string;
-}

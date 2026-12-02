@@ -2,7 +2,10 @@ import type {
   BrowseParams,
   BrowseResponse,
   MemoryContext,
+  MemoryAccessLog,
   MemoryRecord,
+  MemorySource,
+  MemoryUsage,
   MemoryVersion,
   MemoryVersionsPage,
   TimelineParams,
@@ -31,6 +34,9 @@ export const memoriesApi = {
   memoryHistory: (id: string) => get<MemoryVersion[]>(`/memory/${enc(id)}/history`),
   /** Memory page: record, versions, branches, links, reports and similar memories, each checked for access. */
   memoryContext: (id: string) => get<MemoryContext>(`/memory/${enc(id)}/context`),
+  memoryAccessLog: (id: string, page = 1) => get<MemoryAccessLog>(`/memory/${enc(id)}/access-log${qs({ page })}`),
+  memoryUsage: (id: string, days = 30) => get<MemoryUsage>(`/memory/${enc(id)}/usage${qs({ days })}`),
+  memorySource: (id: string) => get<MemorySource>(`/memory/${enc(id)}/source`),
   /** User: JSONL with content; admin: CSV metadata only. Same filters as browse. */
   exportUrl: (params: BrowseParams = {}) => `${BASE}/memories/export${qs(params as Record<string, unknown>)}`,
   writeMemory: (body: {
