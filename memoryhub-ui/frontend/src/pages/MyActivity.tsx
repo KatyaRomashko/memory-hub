@@ -20,10 +20,11 @@ import { Hub, useApp } from '@/components/Shell';
 import { Empty, ErrorState, Pager, Sk, SkLines, SkTable, useToast } from '@/components/ui';
 import { useApi } from '@/hooks/useApi';
 import { buildHash, type HashRoute } from '@/hooks/useHashRoute';
+import { Checks, Jobs } from '@/pages/RetrievalOps';
 import type { AuditEvent, AuditResponse, MyReads } from '@/types';
 import { errorMessage, fmtInt, fmtMonthDay, fmtTime } from '@/utils/format';
 
-type View = 'log' | 'reads';
+type View = 'log' | 'reads' | 'jobs' | 'checks';
 const PER_PAGE = 25;
 const DEFAULT_DAYS = 7;
 const EXPORT_PAGES = 25;
@@ -38,6 +39,7 @@ const EXPORT_PAGES = 25;
 const MyActivity: React.FC<{ route: HashRoute }> = ({ route }) => {
   const toast = useToast();
   const filters = readAuditFilters(route.params, DEFAULT_DAYS);
+  const jobDays = filters.days === 1 || filters.days === 30 ? filters.days : 7;
   const types = useAuditCatalogue();
 
   const exportMine = async () => {
@@ -58,6 +60,8 @@ const MyActivity: React.FC<{ route: HashRoute }> = ({ route }) => {
   const views: { value: View; label: string; render: () => React.ReactNode }[] = [
     { value: 'log', label: 'Activity log', render: () => <ActivityLog route={route} /> },
     { value: 'reads', label: 'Who read my memories', render: () => <WhoRead route={route} /> },
+    { value: 'jobs', label: 'Background jobs', render: () => <div className="body retrieval-ops"><Jobs days={jobDays} /></div> },
+    { value: 'checks', label: 'Retrieval checks', render: () => <div className="body retrieval-ops"><Checks /></div> },
   ];
   return (
     <Hub
