@@ -157,6 +157,13 @@ class IdentityForbiddenError(PermissionError):
 class IdentityConflictError(ValueError):
     """The identity cannot take this owner (already bound, or the name belongs to a person)."""
 
+class CampaignNotFoundError(Exception):
+    """The campaign is absent from the actor's tenant."""
+
+
+class CampaignAlreadyExistsError(Exception):
+    """The actor's tenant already has a campaign with this name."""
+
 
 class MembershipNotFoundError(Exception):
     """Raised when a project membership does not exist."""
