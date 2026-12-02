@@ -1,7 +1,7 @@
 """Separate saved browser filters from retrieval checks.
 
 Revision ID: 034d_saved_query_surface
-Revises: 034c_retrieval_operations
+Revises: 034_human_identities
 """
 
 import sqlalchemy as sa
@@ -9,7 +9,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision = "034d_saved_query_surface"
-down_revision = "034c_retrieval_operations"
+down_revision = "034_human_identities"
 branch_labels = None
 depends_on = None
 

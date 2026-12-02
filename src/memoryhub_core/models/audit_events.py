@@ -53,6 +53,7 @@ DOMAIN_LABELS = {
     "identity": "Agents & keys",
     "entity": "Entities",
     "retrieval": "Retrieval checks",
+    "browse": "Saved browser queries",
     "settings": "Settings",
     "curation": "Curation",
     "knowledge": "Knowledge",
@@ -149,6 +150,9 @@ _EVENTS = (
     EventType("retrieval.check_updated", ACTOR, "Retrieval check updated"),
     EventType("retrieval.check_deleted", ACTOR, "Retrieval check deleted"),
     EventType("retrieval.check_run", ACTOR, "Retrieval checks run"),
+    EventType("browse.query_saved", ACTOR, "Browser query saved"),
+    EventType("browse.query_renamed", ACTOR, "Browser query renamed"),
+    EventType("browse.query_deleted", ACTOR, "Browser query deleted"),
     # Preferences and tenant settings (dashboard)
     EventType("settings.preferences_changed", ACTOR, "Preferences changed"),
     EventType("settings.tenant_changed", ACTOR, "Tenant settings changed"),
