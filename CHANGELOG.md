@@ -327,6 +327,10 @@ Dashboard UI (React frontend + FastAPI backend). Lives in
   reports use Core memory moderation (#712, #713).
 - Retrieval check and operations APIs expose saved expectations, run history,
   actual search stage timings and privacy-scoped job status (#733).
+- **Users and access (#725)**: administrators can view direct dashboard
+  grants and verified profiles without per-person activity, manage named
+  user grants in OpenShift RBAC, and suspend signed-in profiles. External
+  group and operator bindings remain under cluster administration.
 - Connected the redesigned dashboard to verified User/Admin capabilities,
   preserving personal-data and individual-activity privacy (#710, #738).
 - Fixed stale entity merge previews, complete filter reset and whole-chain
