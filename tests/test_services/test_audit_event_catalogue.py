@@ -25,6 +25,9 @@ POLICY_FIELDS = {
     "curation.dreaming_schedule", "curation.age_trigger_days", "curation.size_trigger_records",
     "curation.auto_quarantine_score", "curation.compaction", "curation.compaction_preview",
     "curation.keep_provenance", "curation.org_compaction_approval",
+    "retrieval.max_results", "retrieval.max_response_tokens", "retrieval.session_focus_weight",
+    "retrieval.full_content_threshold", "retrieval.rerank", "retrieval.cache_optimized_ordering",
+    "retrieval.realtime_push",
 }
 
 

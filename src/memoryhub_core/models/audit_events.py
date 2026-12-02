@@ -47,6 +47,7 @@ DOMAIN_LABELS = {
     "session": "Sessions",
     "admin": "Moderation",
     "project": "Projects",
+    "campaign": "Campaigns",
     "team": "Teams",
     "request": "Requests",
     "identity": "Agents & keys",
@@ -115,6 +116,8 @@ _EVENTS = (
     EventType("project.campaign_left", ACTOR, "Project left a campaign"),
     EventType("project.team_linked", ACTOR, "Team linked to a project"),
     EventType("project.team_unlinked", ACTOR, "Team unlinked from a project"),
+    EventType("campaign.created", ACTOR, "Campaign created"),
+    EventType("campaign.updated", ACTOR, "Campaign updated"),
     # Teams
     EventType("team.created", ACTOR, "Team created"),
     EventType("team.updated", ACTOR, "Team updated"),
