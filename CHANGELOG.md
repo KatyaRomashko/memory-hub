@@ -369,6 +369,7 @@ Dashboard UI (React frontend + FastAPI backend). Lives in
   and failed jobs with per-run filtering (#733).
 - Added Users & access for OpenShift RBAC grants, group visibility, profile suspension, and access policy (#725).
 - Added client policy and trusted issuer management to OAuth clients & keys (#727).
+- Added shared Overview activity trends, category breakdown, agent usage, onboarding and admin component health (#711, #724).
 - Connected the redesigned dashboard to verified User/Admin capabilities,
   preserving personal-data and individual-activity privacy (#710, #738).
 - Fixed stale entity merge previews, complete filter reset and whole-chain
