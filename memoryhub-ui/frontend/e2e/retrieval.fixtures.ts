@@ -64,4 +64,7 @@ export function createRetrievalMock(_role: Role): BffFixture & { state: { checks
   return { ...fixture, state };
 }
 
-export default createRetrievalMock;
+export default (role: Role): BffFixture => {
+  const fixture = createRetrievalMock(role);
+  return { ...fixture, routes: fixture.routes.filter(([, pattern]) => !pattern.test('/api/search/health')) };
+};

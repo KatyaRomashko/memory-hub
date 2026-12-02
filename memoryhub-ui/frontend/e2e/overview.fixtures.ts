@@ -1,12 +1,8 @@
 import type { BffFixture, Role } from './fixtures';
 
 export default (role: Role): BffFixture => ({
-  routes: [['GET', /^\/api\/overview$/], ['GET', /^\/api\/search\/health$/]],
+  routes: [['GET', /^\/api\/overview$/]],
   respond: (_viewer, _method, path, url) => {
-    if (path === '/api/search/health') return {
-      embedding: { configured: true, available: true, error: null },
-      reranker: { configured: false, available: false, error: null }, retrieval: 'vector',
-    };
     const days = Number(url.searchParams.get('days') ?? 7);
     return {
       range_days: days, visibility: role === 'admin' ? 'service_and_self' : 'own',

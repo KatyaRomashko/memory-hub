@@ -36,7 +36,7 @@ export const UploadDocumentModal: React.FC<{ onClose: () => void; onDone?: (id: 
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     projectsApi
-      .projects(true)
+      .list(true)
       .then((r) => setProjects(r.items.map((p) => p.name)))
       .catch(() => undefined);
   }, []);

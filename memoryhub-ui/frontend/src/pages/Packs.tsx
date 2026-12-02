@@ -102,7 +102,7 @@ const PackPage: React.FC<{ id: string }> = ({ id }) => {
   }, [data]);
   useEffect(() => {
     projectsApi
-      .projects(true)
+      .list(true)
       .then((r) => setProjects(r.items.map((p) => p.name)))
       .catch(() => undefined);
   }, []);
