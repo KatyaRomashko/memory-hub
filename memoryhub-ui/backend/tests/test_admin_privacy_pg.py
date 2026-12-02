@@ -113,6 +113,7 @@ async def env(database):
         async with sessions() as session:
             yield session
 
+    original_overrides = app.dependency_overrides.copy()
     app.dependency_overrides[get_db] = db_dep
     app.dependency_overrides[get_access] = lambda: who["access"]
     app.dependency_overrides[get_settings] = lambda: Settings(ui_tenant_id=TENANT, embedding_url="mock", mcp_server_url="http://127.0.0.1:9/")
@@ -160,6 +161,8 @@ async def env(database):
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as http:
         yield {"http": http, "act_as": act_as, "seed": seed, "new_version": new_version, "audit": audit,
                "fetch": fetch, "sessions": sessions}
+    app.dependency_overrides.clear()
+    app.dependency_overrides.update(original_overrides)
 class _Clients:
     def json(self):
         return []

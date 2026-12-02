@@ -280,4 +280,4 @@ def test_the_migration_chain_has_one_head():
     config = Config(str(REPO / "alembic.ini"))
     config.set_main_option("script_location", str(REPO / "alembic"))
     script = ScriptDirectory.from_config(config)
-    assert script.get_heads() == ["037_review_queue"]
+    assert len(script.get_heads()) == 1
