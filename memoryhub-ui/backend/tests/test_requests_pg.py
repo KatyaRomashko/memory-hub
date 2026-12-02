@@ -106,6 +106,8 @@ async def test_promotion_request_is_the_requesters_own(req):
     ("dana", {"kind": "promotion", "target_scope": "organizational"}, 404),
     # A reader who may not change the memory cannot promote it.
     ("alice", {"kind": "promotion", "target_scope": "organizational", "memory": "org"}, 403),
+    # A personal memory goes to a project first: Admins review organizational publishing (#667).
+    ("alice", {"kind": "promotion", "target_scope": "organizational", "memory": "personal"}, 422),
 ])
 async def test_invalid_promotions(req, who, body, status):
     project_note = await req["seed"]("Atlas deploys on Fridays")
@@ -138,17 +140,21 @@ async def test_project_access_requests(req):
 
 async def test_restore_requests_are_for_your_own_quarantined_or_deleted_memories(req):
     http, act_as = req["http"], req["act_as"]
-    held = await req["seed"]("Held by policy", scope="user", owner="alice", actor="alice")
+    held = await req["seed"]("Held by policy")
+    personal = await req["seed"]("Personal and held", scope="user", owner="alice", actor="alice")
     gone = await req["seed"]("Removed by mistake")
     live = await req["seed"]("Still live")
     async with req["sessions"]() as db:
-        await db.execute(update(MemoryNode).where(MemoryNode.id == held.id).values(status="quarantined"))
+        await db.execute(update(MemoryNode).where(MemoryNode.id.in_([held.id, personal.id]))
+                         .values(status="quarantined"))
         await db.commit()
         await delete_memory(gone.id, db, tenant_id=TENANT)
     held_req = await _submit(http, kind="restore", memory_id=str(held.id))
     assert held_req.status_code == 201, held_req.text
     assert (held_req.json()["title"], held_req.json()["from_scope"], held_req.json()["to_scope"]) == (
-        held.stub, "quarantined", "user")
+        held.stub, "quarantined", "project")
+    # Moderators review restores and never see personal memories (#667).
+    assert (await _submit(http, kind="restore", memory_id=str(personal.id))).status_code == 422
     gone_req = await _submit(http, kind="restore", memory_id=str(gone.id))
     assert gone_req.status_code == 201 and gone_req.json()["from_scope"] == "deleted"
     assert gone_req.json()["title"] == gone.stub
@@ -160,7 +166,7 @@ async def test_restore_requests_are_for_your_own_quarantined_or_deleted_memories
 async def test_withdraw_is_final_and_frees_the_same_ask(req):
     http, act_as = req["http"], req["act_as"]
     personal = await req["seed"]("Prefer metric units", scope="user", owner="alice", actor="alice")
-    ask = {"kind": "shared_knowledge", "memory_id": str(personal.id), "target_scope": "organizational"}
+    ask = {"kind": "shared_knowledge", "memory_id": str(personal.id), "target_scope": "project", "project": "atlas-p"}
     first = (await _submit(http, **ask)).json()
     act_as("carol")
     assert (await http.post(f"/api/me/requests/{first['id']}/withdraw")).status_code == 404
@@ -181,7 +187,8 @@ async def test_withdraw_is_final_and_frees_the_same_ask(req):
 async def test_decided_is_final_and_never_by_the_requester(req):
     http = req["http"]
     personal = await req["seed"]("Prefer metric units", scope="user", owner="alice", actor="alice")
-    made = (await _submit(http, kind="promotion", memory_id=str(personal.id), target_scope="organizational")).json()
+    made = (await _submit(http, kind="promotion", memory_id=str(personal.id), target_scope="project",
+                          project="atlas-p")).json()
     request_id = uuid.UUID(made["id"])
     async with req["sessions"]() as db:
         with pytest.raises(RequestSelfDecisionError):
@@ -210,7 +217,7 @@ async def test_decided_is_final_and_never_by_the_requester(req):
 async def test_a_decision_and_a_withdrawal_racing_end_in_one_final_state(req):
     personal = await req["seed"]("Prefer metric units", scope="user", owner="alice", actor="alice")
     made = (await _submit(req["http"], kind="promotion", memory_id=str(personal.id),
-                          target_scope="organizational")).json()
+                          target_scope="project", project="atlas-p")).json()
     request_id = uuid.UUID(made["id"])
     alice = _access("alice", agents={"alice-agent"}, human_projects={"atlas-p"})
     decided_locked = asyncio.Event()
@@ -247,7 +254,7 @@ async def test_two_identical_submissions_at_once_leave_one_open_request(req):
         async with req["sessions"]() as db:
             try:
                 await request_service.create_request(db, alice, kind="promotion", memory_id=personal.id,
-                                                     target_scope="organizational")
+                                                     target_scope="project", project="atlas-p")
                 await db.commit()
                 return "created"
             except request_service.DuplicateRequestError:
@@ -261,7 +268,7 @@ async def test_two_identical_submissions_at_once_leave_one_open_request(req):
 async def test_a_failed_audit_write_rolls_the_change_back(req, monkeypatch):
     personal = await req["seed"]("Prefer metric units", scope="user", owner="alice", actor="alice")
     made = (await _submit(req["http"], kind="promotion", memory_id=str(personal.id),
-                          target_scope="organizational")).json()
+                          target_scope="project", project="atlas-p")).json()
     request_id = uuid.UUID(made["id"])
 
     def broken_audit(session, *, actor_id, tenant_id, event_type, scope, owner_id, memory_id=None, metadata=None):
