@@ -334,6 +334,9 @@ Dashboard UI (React frontend + FastAPI backend). Lives in
   grants and verified profiles without per-person activity, manage named
   user grants in OpenShift RBAC, and suspend signed-in profiles. External
   group and operator bindings remain under cluster administration.
+- Identity role endpoints list tenant role scopes and grant or revoke them for
+  an OAuth client. Core owns the mutation and stages its audit event in the
+  same transaction (#726).
 - Connected the redesigned dashboard to verified User/Admin capabilities,
   preserving personal-data and individual-activity privacy (#710, #738).
 - Fixed stale entity merge previews, complete filter reset and whole-chain
