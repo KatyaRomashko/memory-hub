@@ -81,8 +81,8 @@ from memoryhub_core.services.search import (
     split_branches,
     to_stub,
 )
-from memoryhub_core.services.user_prefs import BUILTIN_TENANT, tenant_policy, validate_tenant
 from memoryhub_core.services.search_trace import SearchTrace
+from memoryhub_core.services.user_prefs import BUILTIN_TENANT, tenant_policy, validate_tenant
 from memoryhub_core.services.valkey_client import (
     ValkeyUnavailableError,
     get_valkey_client,

@@ -1,7 +1,7 @@
 """Persist retrieval checks, numeric search runs and background jobs.
 
 Revision ID: 034c_retrieval_operations
-Revises: 033_ui_agent_owners
+Revises: 036_knowledge_dreaming
 """
 
 import sqlalchemy as sa
@@ -10,7 +10,7 @@ from sqlalchemy.dialects.postgresql import JSONB, UUID
 from alembic import op
 
 revision = "034c_retrieval_operations"
-down_revision = "033_ui_agent_owners"
+down_revision = "036_knowledge_dreaming"
 branch_labels = None
 depends_on = None
 
