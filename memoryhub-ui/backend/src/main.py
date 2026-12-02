@@ -16,6 +16,7 @@ from src.accounts_adapter import router as accounts_router
 from src.admin_audit_adapter import router as admin_audit_router
 from src.audit_adapter import router as audit_router
 from src.config import get_settings
+from src.connection_adapter import router as connection_router
 from src.csrf import CrossSiteRequestGuard
 from src.dream_adapter import router as dream_router
 from src.dream_worker import dream_scheduler
@@ -123,6 +124,7 @@ def create_app() -> FastAPI:
     app.include_router(dream_router)
     app.include_router(access_admin_router)
     app.include_router(accounts_router)
+    app.include_router(connection_router)
 
     # Serve the compiled frontend if dist/ exists (single-container deployment)
     if FRONTEND_DIST.is_dir():
