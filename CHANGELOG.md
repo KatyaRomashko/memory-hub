@@ -302,6 +302,7 @@ Dashboard UI (React frontend + FastAPI backend). Lives in
 - Rule matches and background scan status are available through the BFF;
   administrators receive shared-scope aggregates without personal rule names
   or personal memory rows (#722, #731).
+- Added shared Overview aggregates with memory and audit visibility applied before counting (#711, #724).
 - Tenant settings now apply API-key lifetime, retrieval, quota, curation and
   audit-retention policy through shared backend adapters (#734).
 - Memory browser and memory page endpoints read through Core memory views:
