@@ -70,6 +70,24 @@ async def _events(env, event_type):
                                  .order_by(AuditLog.id))).scalars().all()
 
 
+async def test_tenant_quota_usage_matches_the_write_guard(prefs_env):
+    http, act_as = prefs_env["http"], prefs_env["act_as"]
+    first = await prefs_env["seed"]("First quota root")
+    await prefs_env["new_version"](first.id, "Updated quota root")
+    await prefs_env["seed"]("Second quota root", scope="user")
+    assert (await http.get("/api/admin/quota-usage")).status_code == 403
+
+    act_as("admin", "admin")
+    saved = await http.patch("/api/admin/settings", json={"quotas": {"tenant_memory_quota": 2}})
+    assert saved.status_code == 200, saved.text
+    usage = await http.get("/api/admin/quota-usage")
+    assert usage.status_code == 200, usage.text
+    assert usage.json() == {"used": 2, "limit": 2, "remaining": 0}
+    async with prefs_env["sessions"]() as db:
+        with pytest.raises(user_prefs.TenantQuotaExceededError):
+            await user_prefs.enforce_memory_quota(db, tenant_id=TENANT, scope="organizational", scope_id=None)
+
+
 # ------------------------------------------------------------------ preferences
 
 
@@ -148,20 +166,32 @@ async def test_tenant_defaults_reach_people_who_saved_nothing(prefs_env):
     before = (await http.get("/api/admin/settings")).json()
     assert before["meta"] == {"updated_at": None, "updated_by": None, "persisted": False}
     assert before["platform"]["tenant_id"] == TENANT
+    alias = await http.get("/api/settings")
+    assert alias.status_code == 200 and alias.json()["values"]["retrieval"]["max_results"] == 10
+    assert alias.json()["mcp"]["public_url"]
     response = await http.patch("/api/admin/settings", json={
         "organization": {"name": "Lumen Robotics", "time_zone": "Europe/Dublin"},
         "user_defaults": {"write": {"default_weight": 0.3}, "behavior_template": "conservative",
                           "dreaming_enabled": False},
+        "retrieval": {"max_results": 25, "max_response_tokens": 8000},
+        "quotas": {"default_project_quota": 100, "key_lifetime_days": 60},
+        "audit": {"retention": {"conversation_days": 14}},
     })
     assert response.status_code == 200, response.text
     body = response.json()
     assert body["values"]["organization"] == {"name": "Lumen Robotics", "contact_email": None,
                                               "time_zone": "Europe/Dublin"}
     assert body["meta"]["updated_by"] == "admin" and body["meta"]["persisted"] is True
+    assert body["values"]["retrieval"]["max_results"] == 25
+    assert body["values"]["quotas"]["key_lifetime_days"] == 60
+    assert body["values"]["audit"]["retention"]["conversation_days"] == 14
     [event] = await _events(prefs_env, "settings.tenant_changed")
     assert event.actor_id == "admin" and set(event.event_metadata["changed"]) == {
         "organization.name", "organization.time_zone", "user_defaults.write.default_weight",
-        "user_defaults.behavior_template", "user_defaults.dreaming_enabled"}
+        "user_defaults.behavior_template", "user_defaults.dreaming_enabled",
+        "retrieval.max_results", "retrieval.max_response_tokens",
+        "quotas.default_project_quota", "quotas.key_lifetime_days",
+        "audit.retention.conversation_days"}
     assert event.event_metadata["before"]["organization.name"] == ""
     assert event.event_metadata["after"]["organization.name"] == "Lumen Robotics"
     assert event.event_metadata["before"]["user_defaults.write.default_weight"] == 0.7
@@ -177,7 +207,7 @@ async def test_tenant_defaults_reach_people_who_saved_nothing(prefs_env):
 
     act_as("admin", "admin")
     for bad in ({"organization": {"time_zone": "Mars/Base"}}, {"organization": {"contact_email": "nope"}},
-                {"retrieval": {"max_results": 5}}, {"user_defaults": {"behavior_template": "custom"}}):
+                {"retrieval": {"max_results": 0}}, {"user_defaults": {"behavior_template": "custom"}}):
         assert (await http.patch("/api/admin/settings", json=bad)).status_code == 422, bad
 
 
